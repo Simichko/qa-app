@@ -5,8 +5,8 @@
 
 ## TODO
 
-- [ ] Добавить http методы
+- [x] Добавить http методы
+- [x] Добавить docker-compose
 - [ ] Добавить PostgreSQL и GORM
 - [ ] Добавить миграции через goose
 - [ ] Протестировать методы
-- [ ] Добавить docker-compose

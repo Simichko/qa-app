@@ -1,20 +1,19 @@
 package main
 
 import (
-	"net/http"
 	"qa-app/internal/api"
 	"qa-app/internal/app"
+	"qa-app/internal/data"
 )
 
 func main() {
 	app := app.New()
-	app.Configure(func(s *http.Server) {
-		s.Addr = ":8080"
-	})
+
+	api := api.New(data.DefaultMemmoryRepository)
 
 	app.HandleFunc("GET /questions/", api.GetQuestions)
-	app.HandleFunc("POST /questions/", api.CreateQuestion)
-	app.HandleFunc("GET /questions/{id}", api.GetAnswer)
+	app.HandleFunc("POST /questions/", api.AddQuestion)
+	app.HandleFunc("GET /questions/{id}", api.GetQuestion)
 	app.HandleFunc("DELETE /questions/{id}", api.DeleteQuestion)
 
 	app.HandleFunc("POST /questions/{id}/answers/", api.AddAnswer)

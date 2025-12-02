@@ -1,0 +1,19 @@
+services:
+  qa-app:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - 8080:8080
+    environment:
+      PORT: 8080
+    develop:
+      watch:
+        - action: rebuild
+          path: ./cmd
+        - action: rebuild
+          path: ./internal
+        - action: rebuild
+          path: ./shared
+        - action: rebuild
+          path: ./go.mod

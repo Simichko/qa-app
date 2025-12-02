@@ -3,9 +3,9 @@ package models
 import "time"
 
 type Answer struct {
-	id          int
-	question_id int
-	user_id     string
-	text        string
-	created_at  time.Time
+	Id         int       `json:"id"`
+	QuestionId int       `json:"question_id"`
+	UserId     string    `json:"user_id"`
+	Text       string    `json:"text"`
+	CreatedAt  time.Time `json:"created_at"`
 }

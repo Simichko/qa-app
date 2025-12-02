@@ -10,17 +10,15 @@ import (
 	"time"
 )
 
-func (this *ApiController) AddAnswer(
-	writer http.ResponseWriter,
-	request *http.Request,
-) {
-	decoder := json.NewDecoder(request.Body)
+func (this *Controller) AddAnswer(w ResponseWriter, req *Request) {
+	ctx := req.Context()
+	decoder := json.NewDecoder(req.Body)
 
 	var answerRequest dto.AddAnswerRequest
 	err := decoder.Decode(&answerRequest)
 
 	if err != nil {
-		http.Error(writer, err.Error(), http.StatusBadRequest)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
@@ -32,48 +30,61 @@ func (this *ApiController) AddAnswer(
 		CreatedAt:  time.Now(),
 	}
 
-	answer, err = this.repository.AddAnswer(answer)
+	repository, err := this.getRepository(ctx, w)
 
 	if err != nil {
-		writer.WriteHeader(http.StatusBadRequest)
-		fmt.Fprintln(writer, err)
 		return
 	}
 
-	this.jsonEncode(writer, answer)
+	answer, err = repository.AddAnswer(answer)
+
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		fmt.Fprintln(w, err)
+		return
+	}
+
+	this.jsonEncode(w, answer)
 }
 
-func (this *ApiController) GetAnswer(
-	writer http.ResponseWriter,
-	request *http.Request,
-) {
-	id, err := strconv.Atoi(request.PathValue("id"))
+func (this *Controller) GetAnswer(w ResponseWriter, req *Request) {
+	ctx := req.Context()
+	id, err := strconv.Atoi(req.PathValue("id"))
 
 	if err != nil {
-		http.Error(writer, err.Error(), http.StatusBadRequest)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	answer, err := this.repository.GetAnswer(id)
-
+	repository, err := this.getRepository(ctx, w)
 	if err != nil {
-		fmt.Fprintln(writer, err)
 		return
 	}
 
-	this.jsonEncode(writer, answer)
+	answer, err := repository.GetAnswer(id)
+
+	if err != nil {
+		fmt.Fprintln(w, err)
+		return
+	}
+
+	this.jsonEncode(w, answer)
 }
 
-func (this *ApiController) DeleteAnswer(
-	writer http.ResponseWriter,
-	request *http.Request,
-) {
-	id, err := strconv.Atoi(request.PathValue("id"))
+func (this *Controller) DeleteAnswer(w ResponseWriter, req *Request) {
+	ctx := req.Context()
+
+	id, err := strconv.Atoi(req.PathValue("id"))
 
 	if err != nil {
-		http.Error(writer, err.Error(), http.StatusBadRequest)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	this.repository.DeleteAnswer(id)
+	repository, err := this.getRepository(ctx, w)
+	if err != nil {
+		return
+	}
+
+	repository.DeleteAnswer(id)
 }

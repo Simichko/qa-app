@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"qa-app/internal/api"
 	"qa-app/internal/app"
 	"qa-app/internal/data"
@@ -9,7 +10,13 @@ import (
 func main() {
 	app := app.New()
 
-	api := api.New(data.DefaultMemmoryRepository)
+	factory := data.NewFactory(
+		func(ctx context.Context) (data.IRepository, error) {
+			return data.NewDbRepository(ctx)
+		},
+	)
+
+	api := api.New(factory)
 
 	app.HandleFunc("GET /questions/", api.GetQuestions)
 	app.HandleFunc("POST /questions/", api.AddQuestion)

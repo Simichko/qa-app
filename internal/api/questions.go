@@ -3,54 +3,60 @@ package api
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"qa-app/internal/api/dto"
 	"qa-app/shared/models"
 	"strconv"
 	"time"
 )
 
-func (this *ApiController) GetQuestions(
-	writer http.ResponseWriter,
-	request *http.Request,
-) {
-	questions := this.repository.GetQuestions()
+func (this *Controller) GetQuestions(w ResponseWriter, req *Request) {
+	ctx := req.Context()
 
-	this.jsonEncode(writer, questions)
-}
-
-func (this *ApiController) GetQuestion(
-	writer http.ResponseWriter,
-	request *http.Request,
-) {
-	id, err := strconv.Atoi(request.PathValue("id"))
-
+	repository, err := this.getRepository(ctx, w)
 	if err != nil {
-		fmt.Fprintln(writer, err)
 		return
 	}
 
-	question, err := this.repository.GetQuestion(id)
+	questions := repository.GetQuestions()
+
+	this.jsonEncode(w, questions)
+}
+
+func (this *Controller) GetQuestion(w ResponseWriter, req *Request) {
+	ctx := req.Context()
+
+	id, err := strconv.Atoi(req.PathValue("id"))
 
 	if err != nil {
-		fmt.Fprintln(writer, err)
+		fmt.Fprintln(w, err)
 		return
 	}
 
-	this.jsonEncode(writer, question)
+	repository, err := this.getRepository(ctx, w)
+	if err != nil {
+		return
+	}
+
+	question, err := repository.GetQuestion(id)
+
+	if err != nil {
+		fmt.Fprintln(w, err)
+		return
+	}
+
+	this.jsonEncode(w, question)
 }
 
-func (this *ApiController) AddQuestion(
-	writer http.ResponseWriter,
-	request *http.Request,
-) {
-	decoder := json.NewDecoder(request.Body)
+func (this *Controller) AddQuestion(w ResponseWriter, req *Request) {
+	ctx := req.Context()
+
+	decoder := json.NewDecoder(req.Body)
 
 	var questionRequest dto.AddQuestionRequest
 	err := decoder.Decode(&questionRequest)
 
 	if err != nil {
-		fmt.Fprintln(writer, err)
+		fmt.Fprintln(w, err)
 		return
 	}
 
@@ -60,26 +66,35 @@ func (this *ApiController) AddQuestion(
 		CreatedAt: time.Now(),
 	}
 
-	question, err = this.repository.AddQuestion(question)
-
+	repository, err := this.getRepository(ctx, w)
 	if err != nil {
-		fmt.Fprintln(writer, err)
 		return
 	}
 
-	this.jsonEncode(writer, question)
+	question, err = repository.AddQuestion(question)
+
+	if err != nil {
+		fmt.Fprintln(w, err)
+		return
+	}
+
+	this.jsonEncode(w, question)
 }
 
-func (this *ApiController) DeleteQuestion(
-	writer http.ResponseWriter,
-	request *http.Request,
-) {
-	id, err := strconv.Atoi(request.PathValue("id"))
+func (this *Controller) DeleteQuestion(w ResponseWriter, req *Request) {
+	ctx := req.Context()
+
+	id, err := strconv.Atoi(req.PathValue("id"))
 
 	if err != nil {
-		fmt.Fprintln(writer, err)
+		fmt.Fprintln(w, err)
 		return
 	}
 
-	this.repository.DeleteQuestion(id)
+	repository, err := this.getRepository(ctx, w)
+	if err != nil {
+		return
+	}
+
+	repository.DeleteQuestion(id)
 }

@@ -7,6 +7,7 @@ services:
       - 8080:8080
     environment:
       PORT: 8080
+      QA_DB_CONNECTION: "host=postgres user=postgres password=postgres dbname=qa_db sslmode=disable"
     depends_on:
       - postgres
     develop:

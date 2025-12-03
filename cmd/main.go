@@ -5,10 +5,14 @@ import (
 	"qa-app/internal/api"
 	"qa-app/internal/app"
 	"qa-app/internal/data"
+	"qa-app/internal/env"
+	_ "qa-app/migrations"
 )
 
 func main() {
 	app := app.New()
+
+	app.ConfigureDB(env.GetConnectionString())
 
 	factory := data.NewFactory(
 		func(ctx context.Context) (data.IRepository, error) {

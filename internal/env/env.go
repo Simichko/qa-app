@@ -5,6 +5,10 @@ import (
 	"strconv"
 )
 
+func GetConnectionString() string {
+	return GetEnv("QA_DB_CONNECTION", "")
+}
+
 func GetEnvAsInt(key string, defaultVal int) int {
 	valueStr := GetEnv(key, "")
 	value, err := strconv.Atoi(valueStr)

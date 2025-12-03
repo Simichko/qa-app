@@ -10,4 +10,5 @@ RUN go build -o build/qa-app cmd/main.go
 
 FROM alpine
 COPY --from=builder /app/build/qa-app /qa-app
+COPY --from=builder /app/migrations/ /migrations/
 ENTRYPOINT ["./qa-app"]

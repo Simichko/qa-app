@@ -14,9 +14,10 @@ import (
 )
 
 type app struct {
-	log    *log.Logger
-	mux    *http.ServeMux
-	server http.Server
+	log          *log.Logger
+	mux          *http.ServeMux
+	server       http.Server
+	dbConnString string
 }
 
 func New() *app {

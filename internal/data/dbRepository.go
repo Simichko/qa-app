@@ -2,7 +2,7 @@ package data
 
 import (
 	"context"
-	"qa-app/shared/models"
+	"qa-app/internal/env"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -12,31 +12,31 @@ import (
 type Context = context.Context
 
 type DbRepository struct {
-	dsn string
 	db  *gorm.DB
 	ctx Context
 }
 
 func NewDbRepository(ctx Context) (*DbRepository, error) {
-	dsn := "host=postgres user=postgres password=postgres dbname=qa_db sslmode=disable"
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
-
+	dsn := env.GetConnectionString()
+	db, err := ConnectToDatabase(dsn)
 	if err != nil {
 		return &DbRepository{}, err
 	}
 
-	db.AutoMigrate(&models.Question{})
-	db.AutoMigrate(&models.Answer{})
-
 	db = db.WithContext(ctx)
 
 	repository := &DbRepository{
-		dsn: dsn,
 		db:  db,
 		ctx: ctx,
 	}
 
 	return repository, nil
+}
+
+func ConnectToDatabase(dsn string) (*gorm.DB, error) {
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+
+	return db, err
 }
 
 func (this *DbRepository) GetQuestions() []Question {
